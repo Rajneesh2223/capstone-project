@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials') // We'll create this in Jenkins
-        DOCKERHUB_USERNAME = "your-dockerhub-username" // IMPORTANT: Change this!
+        DOCKERHUB_USERNAME = "rajneesh2223" // IMPORTANT: Change this!
     }
 
     stages {
