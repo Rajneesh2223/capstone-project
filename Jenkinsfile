@@ -38,13 +38,23 @@ pipeline {
             }
         }
         
-        stage('Create ConfigMap with Ansible') {
-            steps {
+      stage('Deploy Application') {
+        steps {
+            // This block correctly uses the 'Secret text' credential
+            withKubeConfig(credentialsId: 'kubeconfig-credentials') {
+
+                echo "Creating ConfigMap with Ansible..."
                 dir('ansible') {
+                    // We no longer need --validate=false because the connection will be trusted
                     sh 'ansible-playbook -i inventory.yml create-configmap.yml'
                 }
+
+                echo "Deploying Kubernetes manifests..."
+                // A single, efficient command to apply everything in the directory
+                sh 'kubectl apply -f ./kubernetes/'
             }
         }
+    }
         // The extra brace was removed from here.
         
         stage('Deploy to Kubernetes') {
