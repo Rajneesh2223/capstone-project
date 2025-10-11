@@ -56,13 +56,18 @@ pipeline {
 }
         // The extra brace was removed from here.
         
-        stage('Deploy to Kubernetes') {
-            steps {
-                sh 'kubectl apply -f ./kubernetes/backend-deployment.yaml'
-                sh 'kubectl apply -f ./kubernetes/backend-service.yaml'
-                sh 'kubectl apply -f ./kubernetes/frontend-deployment.yaml'
-                sh 'kubectl apply -f ./kubernetes/frontend-service.yaml'
-            }
+       stage('Deploy to Kubernetes') {
+    steps {
+        withEnv([
+            'HOME=/home/jenkins',
+            'KUBECONFIG=/home/jenkins/.kube/config'
+        ]) {
+            sh 'kubectl apply -f ./kubernetes/backend-deployment.yaml'
+            sh 'kubectl apply -f ./kubernetes/backend-service.yaml'
+            sh 'kubectl apply -f ./kubernetes/frontend-deployment.yaml'
+            sh 'kubectl apply -f ./kubernetes/frontend-service.yaml'
         }
+    }
+}
     }
 }
