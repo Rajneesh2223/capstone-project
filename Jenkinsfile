@@ -1,10 +1,7 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials') // We'll create this in Jenkins
-        DOCKERHUB_USERNAME = "rajneesh2223" // IMPORTANT: Change this!
-    }
+  
 
     stages {
         stage('Install Backend Dependencies') {
@@ -15,27 +12,29 @@ pipeline {
             }
         }
         
-        stage('Build & Push Backend Image') {
+       stage('Build & Push Backend Image') {
             steps {
-                script {
-                    // build the backend image
-                    def imageName = "${DOCKERHUB_USERNAME}/backend-app:latest"
-                   def dockerImage = docker.build(imageName, "--platform linux/amd64 ./backend")
-                    docker.withRegistry('https://registry.hub.docker.com', DOCKERHUB_CREDENTIALS) {
-                        dockerImage.push()
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                    script {
+                        def imageName = "${DOCKER_USER}/backend-app:latest"
+                        def dockerImage = docker.build(imageName, "--platform linux/amd64 ./backend")
+                        docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
+                            dockerImage.push()
+                        }
                     }
-
                 }
             }
         }
         
         stage('Build & Push Frontend Image') {
             steps {
-                script {
-                    def imageName = "${DOCKERHUB_USERNAME}/frontend-app:latest"
-                    def dockerImage = docker.build(imageName, "--platform linux/amd64 ./frontend")
-                    docker.withRegistry('https://registry.hub.docker.com', DOCKERHUB_CREDENTIALS) {
-                        dockerImage.push()
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                    script {
+                        def imageName = "${DOCKER_USER}/frontend-app:latest"
+                        def dockerImage = docker.build(imageName, "--platform linux/amd64 ./frontend")
+                        docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
+                            dockerImage.push()
+                        }
                     }
                 }
             }
