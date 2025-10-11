@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: backend
-        image: your-dockerhub-username/backend-app:latest # IMPORTANT: Change this!
+        image: rajneesh2223/backend-app:latest # IMPORTANT: Change this!
         ports:
         - containerPort: 3001
         envFrom:

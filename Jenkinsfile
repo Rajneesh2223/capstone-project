@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+    environment {
+        // Set these globally for all stages
+        HOME = '/var/lib/jenkins'  // Change to /home/jenkins if that's where your kubeconfig is
+        KUBECONFIG = '/var/lib/jenkins/.kube/config'  // Change accordingly
+    }
+
     stages {
         stage('Install Backend Dependencies') {
             steps {
@@ -38,36 +44,16 @@ pipeline {
             }
         }
         
-     stage('Deploy Application') {
-    steps {
-        withEnv([
-            'HOME=/var/lib/jenkins',  // or /home/jenkins - check where Jenkins home is
-            'KUBECONFIG=/var/lib/jenkins/.kube/config'  // or /home/jenkins/.kube/config
-        ]) {
-            echo "Creating ConfigMap with Ansible..."
-            dir('ansible') {
-                sh 'ansible-playbook -i inventory.yml create-configmap.yml'
-            }
+        stage('Deploy Application') {
+            steps {
+                echo "Creating ConfigMap with Ansible..."
+                dir('ansible') {
+                    sh 'ansible-playbook -i inventory.yml create-configmap.yml'
+                }
 
-            echo "Deploying Kubernetes manifests..."
-            sh 'kubectl apply -f ./kubernetes/'
+                echo "Deploying Kubernetes manifests..."
+                sh 'kubectl apply -f ./kubernetes/'
+            }
         }
-    }
-}
-        // The extra brace was removed from here.
-        
-       stage('Deploy to Kubernetes') {
-    steps {
-        withEnv([
-            'HOME=/home/jenkins',
-            'KUBECONFIG=/home/jenkins/.kube/config'
-        ]) {
-            sh 'kubectl apply -f ./kubernetes/backend-deployment.yaml'
-            sh 'kubectl apply -f ./kubernetes/backend-service.yaml'
-            sh 'kubectl apply -f ./kubernetes/frontend-deployment.yaml'
-            sh 'kubectl apply -f ./kubernetes/frontend-service.yaml'
-        }
-    }
-}
     }
 }
