@@ -19,7 +19,7 @@ pipeline {
             steps {
                 script {
                     def imageName = "${DOCKERHUB_USERNAME}/backend-app:latest"
-                    def dockerImage = docker.build(imageName, './backend')
+                   def dockerImage = docker.build(imageName, "--platform linux/amd64 ./backend")
                     docker.withRegistry('https://registry.hub.docker.com', DOCKERHUB_CREDENTIALS) {
                         dockerImage.push()
                     }
@@ -31,7 +31,7 @@ pipeline {
             steps {
                 script {
                     def imageName = "${DOCKERHUB_USERNAME}/frontend-app:latest"
-                    def dockerImage = docker.build(imageName, './frontend')
+                    def dockerImage = docker.build(imageName, "--platform linux/amd64 ./frontend")
                     docker.withRegistry('https://registry.hub.docker.com', DOCKERHUB_CREDENTIALS) {
                         dockerImage.push()
                     }
