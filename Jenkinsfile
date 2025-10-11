@@ -1,8 +1,6 @@
 pipeline {
     agent any
 
-  
-
     stages {
         stage('Install Backend Dependencies') {
             steps {
@@ -12,7 +10,7 @@ pipeline {
             }
         }
         
-       stage('Build & Push Backend Image') {
+        stage('Build & Push Backend Image') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
                     script {
@@ -40,14 +38,14 @@ pipeline {
             }
         }
         
-stage('Create ConfigMap with Ansible') {
-    steps {
-        dir('ansible') {
-            sh 'ansible-playbook -i inventory.yml create-configmap.yml'
+        stage('Create ConfigMap with Ansible') {
+            steps {
+                dir('ansible') {
+                    sh 'ansible-playbook -i inventory.yml create-configmap.yml'
+                }
+            }
         }
-    }
-}
-}
+        // The extra brace was removed from here.
         
         stage('Deploy to Kubernetes') {
             steps {
