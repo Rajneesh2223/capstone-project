@@ -18,11 +18,13 @@ pipeline {
         stage('Build & Push Backend Image') {
             steps {
                 script {
+                    // build the backend image
                     def imageName = "${DOCKERHUB_USERNAME}/backend-app:latest"
                    def dockerImage = docker.build(imageName, "--platform linux/amd64 ./backend")
                     docker.withRegistry('https://registry.hub.docker.com', DOCKERHUB_CREDENTIALS) {
                         dockerImage.push()
                     }
+
                 }
             }
         }
