@@ -4,3 +4,6 @@
   tasks:
      - name: Apply ConfigMap manifest
        command: kubectl apply --validate=false -f ../kubernetes/configmap.yaml
+       environment:
+         HOME: /home/jenkins
+         KUBECONFIG: /home/jenkins/.kube/config
