@@ -2,5 +2,5 @@
 - name: Create Kubernetes ConfigMap for Backend
   hosts: localhost
   tasks:
-    - name: Apply ConfigMap manifest
-      command: kubectl apply -f ../kubernetes/configmap.yaml
+     - name: Apply ConfigMap manifest
+       command: kubectl apply --validate=false -f ../kubernetes/configmap.yaml
