@@ -40,14 +40,13 @@ pipeline {
             }
         }
         
-        stage('Create ConfigMap with Ansible') {
+stage('Create ConfigMap with Ansible') {
     steps {
         dir('ansible') {
-            // 'bat' runs a Windows batch command
-            // 'wsl' executes the command inside your default WSL environment
-            bat 'wsl ansible-playbook -i inventory.yml create-configmap.yml'
+            sh 'ansible-playbook -i inventory.yml create-configmap.yml'
         }
     }
+}
 }
         
         stage('Deploy to Kubernetes') {
