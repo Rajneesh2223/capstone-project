@@ -1,13 +1,6 @@
-const express = require('express');
-const app = express();
-const port = 3001;
+const app = require("./app");
 
-// Read a message from an environment variable, with a default value
-const message = process.env.BACKEND_MESSAGE || "Hello from the backend!";
-
-app.get('/api', (req, res) => {
-  res.json({ message: message });
-});
+const port = process.env.PORT || 3001;
 
 app.listen(port, () => {
   console.log(`Backend listening at http://localhost:${port}`);

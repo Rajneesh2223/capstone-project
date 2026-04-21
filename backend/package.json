@@ -4,7 +4,8 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"No tests configured\"",
+    "lint": "node --check app.js && node --check server.js",
+    "test": "node test/run-tests.js",
     "start": "node server.js"
   },
   "keywords": [],

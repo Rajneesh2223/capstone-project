@@ -11,7 +11,16 @@ pipeline {
         stage('Install Backend Dependencies') {
             steps {
                 dir('backend') {
-                    sh 'npm install'
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Backend Quality Gates') {
+            steps {
+                dir('backend') {
+                    sh 'npm run lint'
+                    sh 'npm test'
                 }
             }
         }
@@ -20,10 +29,11 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
                     script {
-                        def imageName = "${DOCKER_USER}/backend-app:latest"
+                        def imageName = "${DOCKER_USER}/backend-app:${BUILD_NUMBER}"
                         def dockerImage = docker.build(imageName, "--platform linux/amd64 ./backend")
                         docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
                             dockerImage.push()
+                            dockerImage.push('latest')
                         }
                     }
                 }
@@ -34,10 +44,11 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
                     script {
-                        def imageName = "${DOCKER_USER}/frontend-app:latest"
+                        def imageName = "${DOCKER_USER}/frontend-app:${BUILD_NUMBER}"
                         def dockerImage = docker.build(imageName, "--platform linux/amd64 ./frontend")
                         docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
                             dockerImage.push()
+                            dockerImage.push('latest')
                         }
                     }
                 }
@@ -54,8 +65,10 @@ pipeline {
 
                     echo "Deploying Kubernetes manifests..."
                     sh 'kubectl apply -f ./kubernetes/'
-                    sh "kubectl set image deployment/backend-deployment backend=${DOCKER_USER}/backend-app:latest"
-                    sh "kubectl set image deployment/frontend-deployment frontend=${DOCKER_USER}/frontend-app:latest"
+                    sh "kubectl set image deployment/backend-deployment backend=${DOCKER_USER}/backend-app:${BUILD_NUMBER}"
+                    sh "kubectl set image deployment/frontend-deployment frontend=${DOCKER_USER}/frontend-app:${BUILD_NUMBER}"
+                    sh 'kubectl rollout status deployment/backend-deployment --timeout=120s'
+                    sh 'kubectl rollout status deployment/frontend-deployment --timeout=120s'
                 }
             }
         }

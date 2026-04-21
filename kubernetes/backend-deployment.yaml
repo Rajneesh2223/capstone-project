@@ -14,9 +14,32 @@ spec:
     spec:
       containers:
       - name: backend
-        image: rajneesh2223/backend-app:latest # IMPORTANT: Change this!
+        image: rajneesh2223/backend-app:latest
         ports:
         - containerPort: 3001
         envFrom:
         - configMapRef:
             name: backend-config
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 3001
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 3001
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 3
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "300m"
+            memory: "256Mi"
